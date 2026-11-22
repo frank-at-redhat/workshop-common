@@ -44,11 +44,11 @@ jobs:
       WORKSHOP_TITLE: ${{ inputs.title }}
     steps:
       - name: checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0  # tags and history for the footer build stamp
       - name: checkout workshop-common
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: ${{ github.repository_owner }}/workshop-common
           ref: ${{ inputs.common-ref }}
@@ -86,8 +86,9 @@ jobs:
 
       # PDF (Antora 3.2 with Assembler)
       - name: setup node for the pdf
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
+          package-manager-cache: false  # v5 caches by default; there is no lockfile to key on
           node-version: 22  # @antora/pdf-extension 1.x requires Node.js >= 20.20
       - name: setup ruby
         uses: ruby/setup-ruby@v1
@@ -123,11 +124,12 @@ jobs:
 
       # Site (Antora 3.1, as on GitHub Pages), served at the root of the runtime image
       - name: setup node for the site
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
+          package-manager-cache: false  # v5 caches by default; there is no lockfile to key on
           node-version: 20.13.1
       - name: setup helm
-        uses: azure/setup-helm@v4
+        uses: azure/setup-helm@v5
         with:
           version: v3.16.3
       - name: build the site
@@ -188,16 +190,16 @@ jobs:
 
       # Images
       - name: setup buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
       - name: log in to ghcr.io
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: build and push the runtime image
         id: runtime
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ${{ runner.temp }}/site
           file: .workshop-common/offline/Dockerfile.runtime
@@ -211,7 +213,7 @@ jobs:
             org.opencontainers.image.title=${{ inputs.title }}
       - name: build and push the tools image
         id: tools
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: .workshop-common/offline/Dockerfile.tools
@@ -255,7 +257,7 @@ jobs:
           tar -C "$staging" -czf "$WORKSHOP_NAME-offline-$TAG.tar.gz" .
           ls -la ./*.pdf ./*.tgz ./*.tar.gz ./*.sbom.cdx.json
       - name: publish the release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ inputs.tag-name }}
           name: ${{ inputs.title }} ${{ inputs.tag-name }}

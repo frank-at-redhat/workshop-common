@@ -28,9 +28,9 @@ jobs:
       contents: read
     steps:
       - name: checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: checkout workshop-common
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: ${{ github.repository_owner }}/workshop-common
           ref: ${{ inputs.common-ref }}
@@ -39,8 +39,9 @@ jobs:
         # antora-assembler.yml loads ../workshop-common/pdf/workshop-pdf.rb, as in a local checkout
         run: ln -s "$GITHUB_WORKSPACE/.workshop-common" "$GITHUB_WORKSPACE/../workshop-common"
       - name: setup node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
+          package-manager-cache: false  # v5 caches by default; there is no lockfile to key on
           node-version: 22  # @antora/pdf-extension 1.x requires Node.js >= 20.20
       - name: setup ruby
         uses: ruby/setup-ruby@v1
@@ -78,7 +79,7 @@ jobs:
           fi
           ls -la "${pdf_files[@]}"
       - name: upload pdf artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: test-pdf-build
           path: ${{ inputs.output-dir }}/**/*.pdf

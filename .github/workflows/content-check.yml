@@ -30,11 +30,11 @@ jobs:
       contents: read
     steps:
       - name: checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0  # the base branch, to find the lines a pull request changes
       - name: checkout workshop-common
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: ${{ github.repository_owner }}/workshop-common
           ref: ${{ inputs.common-ref }}
@@ -46,8 +46,9 @@ jobs:
         run: python3 .workshop-common/scripts/check-content.py --base "$BASE"
       - name: setup node
         if: ${{ !cancelled() }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
+          package-manager-cache: false  # v5 caches by default; there is no lockfile to key on
           node-version: 20.13.1
       - name: install antora
         if: ${{ !cancelled() }}

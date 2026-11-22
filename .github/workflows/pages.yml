@@ -40,14 +40,14 @@ jobs:
       contents: read
     steps:
       - name: checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0  # tags and history for the footer build stamp
       - name: configure pages
         id: pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - name: checkout workshop-common
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: ${{ github.repository_owner }}/workshop-common
           ref: ${{ inputs.common-ref }}
@@ -57,8 +57,9 @@ jobs:
         # the latest release
         run: python3 .workshop-common/scripts/list-downloads.py
       - name: setup node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
+          package-manager-cache: false  # v5 caches by default; there is no lockfile to key on
           node-version: 20.13.1
       - name: install antora
         env:
@@ -120,7 +121,7 @@ jobs:
             "${keys[@]}"
       - name: setup helm
         if: inputs.helm-version != '' || inputs.helm-chart
-        uses: azure/setup-helm@v4
+        uses: azure/setup-helm@v5
         with:
           version: ${{ inputs.helm-version || 'v3.16.3' }}
       - name: helm chart repository
