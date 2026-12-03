@@ -23,6 +23,22 @@ route:
   termination: edge
   host: ""
 
+# A link to the site in the web console's application launcher (the grid
+# icon in the masthead). ConsoleLink is cluster-scoped, so the install needs
+# a user who may create consolelinks; set enabled to false to install without
+# it. It needs the Route, and is skipped when route.enabled is false.
+consoleLink:
+  enabled: true
+  # The link's text. A workshop sets it with console-link-title in
+  # content/antora.yml; it defaults to the site's title.
+  text: "@@LINK_TITLE@@"
+  # An icon shown beside the link: an https or data: URL. The browser loads
+  # it, so on a disconnected cluster use a data: URL or leave it empty. A
+  # workshop sets it with console-link-icon in content/antora.yml.
+  imageURL: "@@LINK_ICON@@"
+  # The heading the link sits under in the launcher.
+  section: Workshops
+
 resources:
   limits:
     memory: 256Mi

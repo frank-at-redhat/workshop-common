@@ -390,7 +390,7 @@ It calls `.github/workflows/release.yml` here, which publishes:
 |The tools image: the shared tools (`oc`, `kubectl`, `helm`, `jq`, `yq`, `git`, `curl`, `wget`, `skopeo`, a `docker` shim), the workshop's `tools/install.sh` and the Helm chart in `~/chart`
 |`ghcr.io/<owner>/<workshop>-tools:<tag>` (and `latest`)
 
-|The Helm chart, which runs the site and a tools pod; also served from the site at `/helm/`
+|The Helm chart, which runs the site and a tools pod and adds a link to the site to the web console (set its text and icon with `console-link-title` and `console-link-icon` in `content/antora.yml`); also served from the site at `/helm/`
 |`<workshop>-<version>.tgz`
 
 |The offline bundle: the site, the chart, the PDF, `DISCONNECTED.md`, `TOOLS.md`, `tools-deployment.yaml`, the list of images to mirror, the SBOMs and the workshop's own files

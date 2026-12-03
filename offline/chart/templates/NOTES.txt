@@ -8,6 +8,10 @@
 {{- end }}
 
 2. Open it in a browser: Workshop Home is its first page.
+{{- if and .Values.consoleLink.enabled .Values.route.enabled (.Capabilities.APIVersions.Has "console.openshift.io/v1") }}
+   The web console's application launcher (the grid icon in the masthead) also
+   links to it, as "{{ .Values.consoleLink.text }}" under {{ .Values.consoleLink.section }}.
+{{- end }}
 
 {{- if .Values.tools.enabled }}
 

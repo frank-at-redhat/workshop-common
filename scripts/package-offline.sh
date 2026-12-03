@@ -13,6 +13,10 @@
 #   WORKSHOP_NAME   repo name                  (from GITHUB_REPOSITORY or the origin remote)
 #   WORKSHOP_TITLE  site title                 (site.title in default-site.yml)
 #   WORKSHOP_IMAGE  runtime image, no tag      (ghcr.io/<owner>/<name>)
+#   WORKSHOP_LINK_TITLE  web console link text (console-link-title in content/antora.yml,
+#                                               else the site title)
+#   WORKSHOP_LINK_ICON   web console link icon (console-link-icon in content/antora.yml,
+#                                               else none)
 #   RELEASE_TAG     release, such as v1.0.0    (the v* tag on HEAD, else "latest")
 #   CHART_VERSION   chart version              (RELEASE_TAG without the v, else
 #                                               <latest release>+g<sha> or 0.0.0+g<sha>)
@@ -38,6 +42,11 @@ owner=$(printf '%s' "${repo%%/*}" | tr '[:upper:]' '[:lower:]')
 name=${WORKSHOP_NAME:-${repo##*/}}
 title=${WORKSHOP_TITLE:-$(sed -n 's/^  title: *"\{0,1\}\([^"]*\)"\{0,1\} *$/\1/p' default-site.yml | head -1)}
 image=${WORKSHOP_IMAGE:-ghcr.io/$owner/$name}
+# an attribute's value from content/antora.yml, without its quotes
+attribute() { sed -n "s/^ *$1: *[\"']\{0,1\}\([^\"']*\)[\"']\{0,1\} *\$/\1/p" content/antora.yml 2>/dev/null | head -1; }
+link_title=${WORKSHOP_LINK_TITLE:-$(attribute console-link-title)}
+link_title=${link_title:-$title}
+link_icon=${WORKSHOP_LINK_ICON:-$(attribute console-link-icon)}
 sha=$(git rev-parse --short HEAD)
 latest=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
 exact=$(git describe --tags --exact-match --match 'v*' 2>/dev/null || true)
@@ -57,6 +66,8 @@ render() {
   sed -e "s|@@NAME@@|$(esc "$name")|g" \
       -e "s|@@TITLE@@|$(esc "$title")|g" \
       -e "s|@@IMAGE@@|$(esc "$image")|g" \
+      -e "s|@@LINK_TITLE@@|$(esc "$link_title")|g" \
+      -e "s|@@LINK_ICON@@|$(esc "$link_icon")|g" \
       -e "s|@@TAG@@|$(esc "$tag")|g" \
       -e "s|@@VERSION@@|$(esc "$version")|g" "$1"
 }

@@ -1,0 +1,49 @@
+{{- /*
+A link to the site in the web console's application launcher, so nobody has
+to look up the Route. ConsoleLink is cluster-scoped: installing it needs a
+user who may create consolelinks (cluster-admin does), and its name carries
+the namespace so two releases never collide.
+
+The link needs the Route's host before the Route exists. It is, in order:
+route.host if set, the host of the Route already on the cluster (an upgrade),
+or <route name>-<namespace>.<the cluster's apps domain>, which is what the
+router assigns by default. `helm template` can't look anything up, so without
+route.host it renders no link.
+*/ -}}
+{{- if and .Values.consoleLink.enabled .Values.route.enabled (.Capabilities.APIVersions.Has "route.openshift.io/v1") (.Capabilities.APIVersions.Has "console.openshift.io/v1") }}
+{{- $fullname := include "workshop.fullname" . }}
+{{- $host := .Values.route.host }}
+{{- if not $host }}
+  {{- $route := lookup "route.openshift.io/v1" "Route" .Release.Namespace $fullname }}
+  {{- if $route }}
+    {{- $host = $route.spec.host }}
+  {{- end }}
+{{- end }}
+{{- if not $host }}
+  {{- $ingress := lookup "config.openshift.io/v1" "Ingress" "" "cluster" }}
+  {{- if $ingress }}
+    {{- $host = printf "%s-%s.%s" $fullname .Release.Namespace $ingress.spec.domain }}
+  {{- end }}
+{{- end }}
+{{- if $host }}
+apiVersion: console.openshift.io/v1
+kind: ConsoleLink
+metadata:
+  name: {{ printf "%s-%s" .Release.Namespace $fullname | trunc 63 | trimSuffix "-" }}
+  labels:
+    helm.sh/chart: {{ include "workshop.chart" . }}
+    app.kubernetes.io/name: {{ include "workshop.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+spec:
+  href: {{ printf "https://%s" $host | quote }}
+  location: ApplicationMenu
+  text: {{ .Values.consoleLink.text | quote }}
+  applicationMenu:
+    section: {{ .Values.consoleLink.section | quote }}
+    {{- with .Values.consoleLink.imageURL }}
+    imageURL: {{ . | quote }}
+    {{- end }}
+{{- end }}
+{{- end }}

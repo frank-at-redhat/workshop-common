@@ -60,6 +60,12 @@ helm upgrade --install workshop ./@@NAME@@-@@VERSION@@.tgz \
 Set `route.enabled=false` off OpenShift, and `tools.enabled=false` to skip the tools pod.
 The chart's notes print the site's address.
 
+The chart also adds a link to the site to the web console's application launcher.
+That is a cluster-scoped `ConsoleLink`, so the install needs a user who may create one;
+add `--set consoleLink.enabled=false` to install without it. If the link has an icon,
+the browser loads it from its URL: on a network that can't reach that address, set
+`consoleLink.imageURL` to a `data:` URL, or to nothing.
+
 Once the site runs, its `/helm/` path is also a Helm chart repository:
 
 ```bash
